@@ -1,0 +1,15 @@
+name: openvariation
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - scipy
+  - matplotlib
+  - pytest
+  - pytest-cov
+  - ruff
+  - pip
+  # Phase 2: pyyaml, pydantic, typer
+  # Phase 5: cadquery, pyvista, networkx
+  # Phase 9: pyside6, pyvistaqt
