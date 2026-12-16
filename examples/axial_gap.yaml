@@ -1,0 +1,23 @@
+# Axial gap between a bearing and a housing shoulder.
+# Run with:  openvariation analyze examples/axial_gap.yaml --seed 0
+name: Axial gap
+lsl: 0.00
+usl: 0.30
+dimensions:
+  - name: Housing internal length
+    nominal: 50.00
+    tol: 0.10
+    direction: +1
+  - name: Shaft shoulder length
+    nominal: 30.00
+    tol: 0.05
+    direction: -1
+  - name: Spacer
+    nominal: 10.00
+    upper: 0.10
+    lower: 0.00
+    direction: -1
+  - name: Bearing width
+    nominal: 9.80
+    tol: 0.04
+    direction: -1
