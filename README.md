@@ -23,6 +23,33 @@ Planned capabilities:
 - Tolerance allocation optimization
 - A mechanism module that predicts robot-arm end-effector error from part tolerances
 
+## Quick start (1D stack-up engine, in progress)
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+```python
+from openvariation import Dimension, Stack
+
+gap = Stack("Axial gap", [
+    Dimension("Housing", 50.00, upper=0.10, lower=-0.10, direction=+1),
+    Dimension("Shaft",   30.00, upper=0.05, lower=-0.05, direction=-1),
+    Dimension("Spacer",  10.00, upper=0.10, lower=0.00,  direction=-1),
+    Dimension("Bearing",  9.80, upper=0.04, lower=-0.04, direction=-1),
+], lsl=0.0, usl=0.30)
+
+gap.worst_case()          # absolute limits: -0.09 .. 0.39
+gap.rss()                 # statistical limits, Cp/Cpk, predicted PPM out
+gap.monte_carlo(seed=0)   # normal, uniform or triangular part distributions
+gap.contributions()       # ranked share of the variation per dimension
+print(gap.summary())      # plain-text report of all of the above
+```
+
+Statistical methods assume each tolerance is ±3σ of a centred process
+(`sigma_level=3`), and report stack limits at the same sigma level.
+
 ## Why
 
 3D tolerance analysis usually needs commercial tools such as CETOL or 3DCS.
