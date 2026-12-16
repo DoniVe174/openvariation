@@ -5,7 +5,7 @@ All notable changes to OpenVariation are recorded here. The format follows
 [semantic versioning](https://semver.org/). Before v1.0 the API may change in
 any minor release.
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-16
 
 First release: a 1D statistical tolerance stack-up engine.
 
