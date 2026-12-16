@@ -9,7 +9,8 @@ dependencies:
   - pytest
   - pytest-cov
   - ruff
+  - pyyaml
   - pip
-  # Phase 2: pyyaml, pydantic, typer
+  # Phase 2: pydantic, typer
   # Phase 5: cadquery, pyvista, networkx
   # Phase 9: pyside6, pyvistaqt

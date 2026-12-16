@@ -392,7 +392,7 @@ class Stack:
                 f"{r.method:<12}{r.lower:>10.4f}{r.upper:>10.4f}{_fmt(r.std, 4):>9}"
                 f"{_fmt(r.cp, 2):>8}{_fmt(r.cpk, 2):>8}{_fmt(r.ppm_out, 1):>11}"
             )
-        lines += ["", f"{'Contributor':<28}{'Dir':>4}{'±Tol':>9}{'WC %':>8}{'RSS %':>8}"]
+        lines += ["", f"{'Contributor':<28}{'Dir':>4}{'+/-Tol':>9}{'WC %':>8}{'RSS %':>8}"]
         for c in self.contributions():
             lines.append(
                 f"{c.name[:28]:<28}{c.direction:>+4d}{c.half_tol:>9.4f}"
