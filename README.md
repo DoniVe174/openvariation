@@ -1,38 +1,70 @@
-# openvariation
-Open-source 3D GD&amp;T-aware tolerance and variation analysis for mechanical assemblies. Worst case, RSS and Monte Carlo stack-ups, contributor ranking and tolerance allocation. Python.
-
-
 # OpenVariation
 
 **Open-source 3D tolerance and variation analysis for mechanical assemblies.**
 
-> 🚧 **Status: early development (Phase 0: project setup).** Nothing is usable yet.
-> First release, v0.1.0 (a 1D statistical stack-up engine), is planned for early January 2027.
+Worst case, RSS and Monte Carlo stack-ups, process capability, contributor
+ranking and, later, GD&T-aware 3D analysis and tolerance allocation. Python.
 
-## What it will do
+> 🚧 **Status: v0.1.0, the 1D statistical stack-up engine.** 3D analysis is not
+> available yet. Expect the API to change before v1.0.
 
-OpenVariation will predict how part tolerances add up in an assembly. It reads a
-STEP assembly and a GD&T specification, then estimates the variation of key
-assembly requirements (gaps, clearances, alignments).
-
-Planned capabilities:
+## What it does today (v0.1.0)
 
 - 1D tolerance stack-ups: worst case, RSS (root sum square) and Monte Carlo
-- Process capability (Cp, Cpk) and contributor ranking
-- 3D GD&T-aware analysis using small-displacement torsors
-- Tolerance allocation optimization
-- A mechanism module that predicts robot-arm end-effector error from part tolerances
+  (normal, uniform or triangular part distributions)
+- Process capability (Cp, Cpk) and predicted fraction out of spec (PPM)
+- Contributor ranking (share of worst-case range and of RSS variance)
+- Stacks defined in YAML and analysed from the command line or from Python
 
-## Quick start (1D stack-up engine, in progress)
+## Install
 
 ```bash
+git clone https://github.com/DoniVe174/openvariation.git
+cd openvariation
 pip install -e ".[dev]"
 pytest
 ```
 
+Requires Python 3.12 or newer. A conda environment is provided in
+`environment.yml`.
+
+## Quick start
+
+Describe the stack in YAML. Each dimension has a `direction` of +1 if making it
+bigger makes the result bigger, and -1 if it makes the result smaller. Give
+either a symmetric `tol` or signed `upper` and `lower` deviations.
+
+```yaml
+# examples/axial_gap.yaml
+name: Axial gap
+lsl: 0.00
+usl: 0.30
+dimensions:
+  - {name: Housing internal length, nominal: 50.00, tol: 0.10, direction: +1}
+  - {name: Shaft shoulder length,   nominal: 30.00, tol: 0.05, direction: -1}
+  - {name: Spacer, nominal: 10.00, upper: 0.10, lower: 0.00,   direction: -1}
+  - {name: Bearing width,           nominal:  9.80, tol: 0.04, direction: -1}
+```
+
+Analyse it from the command line:
+
+```console
+$ openvariation analyze examples/axial_gap.yaml --seed 0
+```
+
+The report lists the lower and upper limits, standard deviation, Cp, Cpk and
+PPM out of spec for each method, followed by the contributor ranking. Run
+`openvariation analyze --help` for the options (sample count, distribution,
+sigma level, seed). `python -m openvariation` works too.
+
+Or use the Python API:
+
 ```python
 from openvariation import Dimension, Stack
+from openvariation.io import load_stack
 
+gap = load_stack("examples/axial_gap.yaml")
+# or build it directly:
 gap = Stack("Axial gap", [
     Dimension("Housing", 50.00, upper=0.10, lower=-0.10, direction=+1),
     Dimension("Shaft",   30.00, upper=0.05, lower=-0.05, direction=-1),
@@ -47,8 +79,20 @@ gap.contributions()       # ranked share of the variation per dimension
 print(gap.summary())      # plain-text report of all of the above
 ```
 
-Statistical methods assume each tolerance is ±3σ of a centred process
-(`sigma_level=3`), and report stack limits at the same sigma level.
+### Assumptions
+
+- Each dimension is centred on the middle of its tolerance zone, so an
+  asymmetric tolerance such as +0.10/-0.00 shifts the stack mean.
+- Statistical methods treat each half tolerance as ±3σ of a centred process
+  (`sigma_level=3`) and report stack limits at the same sigma level.
+- Dimensions vary independently. Correlation, mean shifts and non-linear
+  stacks are not modelled yet.
+
+## Planned capabilities
+
+- 3D GD&T-aware analysis on STEP assemblies using small-displacement torsors
+- Tolerance allocation optimization
+- A mechanism module that predicts robot-arm end-effector error from part tolerances
 
 ## Why
 
@@ -68,17 +112,21 @@ replacement for commercial tools.
 
 ## Roadmap
 
-| Version | Target   | Contents                                          |
-|---------|----------|---------------------------------------------------|
-| v0.1.0  | Day 30   | 1D statistical engine (worst case, RSS, Monte Carlo) |
-| v0.5.0  | Week 21  | MVP: 3D GD&T analysis on STEP assemblies          |
-| v1.0.0  | Week 38  | Validated release with GUI                        |
+| Version | Target         | Contents                                             |
+|---------|----------------|------------------------------------------------------|
+| v0.1.0  | January 2027   | 1D statistical engine (worst case, RSS, Monte Carlo) |
+| v0.5.0  | Late April 2027 | MVP: 3D GD&T analysis on STEP assemblies            |
+| v1.0.0  | August 2027    | Validated release with GUI                           |
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 ## Validation
 
-Results will be checked against textbook benchmarks, NIST test models, and
-3D-printed parts that are measured physically. Every check will be published
-as a verification record.
+Every check is published as a verification record in
+[docs/verification/](docs/verification/), with a matching automated test in
+`tests/validation/`. v0.1.0 is checked against hand calculations and
+closed-form distributions. Textbook benchmarks, NIST test models and
+physically measured 3D-printed parts will follow.
 
 ## License
 
